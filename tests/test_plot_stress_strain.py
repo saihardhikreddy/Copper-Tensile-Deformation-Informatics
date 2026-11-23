@@ -1,5 +1,6 @@
 """Tests for the LAMMPS stress-strain loader and the thermal-sweep analysis."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -33,9 +34,17 @@ def test_rebuilds_strain_when_logged_column_is_zero(tmp_path):
     np.testing.assert_allclose(stress, [0.05, 0.10, 0.20, 0.30])
 
 
-def test_real_strain_column_is_kept(tmp_path):
+def test_rebuilt_strain_is_reported(tmp_path, capsys):
+    path = write(tmp_path, "0 0.05\n-5e-16 0.10\n1e-15 0.20\n")
+    load_stress_strain(path)
+    out = capsys.readouterr().out
+    assert os.path.basename(path) in out and "rebuilt" in out and "erate 0.01/ps" in out
+
+
+def test_real_strain_column_is_kept(tmp_path, capsys):
     strain, _ = load_stress_strain(write(tmp_path, "0.0 0\n0.5 1\n"))
     np.testing.assert_allclose(strain, [0.0, 0.5])
+    assert "rebuilt" not in capsys.readouterr().out
 
 
 def test_analysis_of_bundled_runs():

@@ -65,6 +65,11 @@ def load_stress_strain(filepath: str) -> Tuple[np.ndarray, np.ndarray]:
     if len(strains) > 1 and np.max(np.abs(strains)) < 1e-4:
         step = PRINT_EVERY * TIMESTEP_PS * ERATE_PER_PS
         strains = np.linspace(0.0, (len(stresses) - 1) * step, len(stresses))
+        # Say so: the rebuilt strain is only right if the run used these settings. A run with a
+        # different erate or print interval would otherwise be plotted on a wrong strain axis
+        # without a word.
+        print(f"Note: {os.path.basename(filepath)}: strain column is ~0 (old L0 bug), so strain was "
+              f"rebuilt from erate {ERATE_PER_PS}/ps, {TIMESTEP_PS * 1000:g} fs steps, a row every {PRINT_EVERY} steps.")
 
     return strains, stresses
 
