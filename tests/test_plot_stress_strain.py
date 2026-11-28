@@ -233,3 +233,17 @@ def test_failure_drop_option(capsys):
         with pytest.raises(SystemExit):
             main(["--no-plot", "--failure-drop", bad])
     assert "between 0 and 1" in capsys.readouterr().err
+
+
+def test_command_line_fails_when_no_run_loads(tmp_path, capsys):
+    from plot_stress_strain import main
+
+    (tmp_path / "stress_strain_300K.txt").write_text("# header only\n")
+    for folder in (tmp_path, tmp_path / "empty"):
+        folder.mkdir(exist_ok=True)
+        with pytest.raises(SystemExit) as exit_info:
+            main(["--data-dir", str(folder), "--no-plot", "--markdown"])
+        assert exit_info.value.code == 1
+        captured = capsys.readouterr()
+        assert "no usable" in captured.err
+        assert "| Temperature |" not in captured.out

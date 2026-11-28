@@ -249,6 +249,10 @@ def main(argv=None) -> Dict[str, Any]:
 
     results = analyze_and_plot(save_plot=not args.no_plot, data_dir=args.data_dir,
                                elastic_range=(lo, hi), failure_drop=args.failure_drop)
+    if not results:
+        # Nothing loaded: a header-only table and exit status 0 let a script or CI job carry on
+        # as if the sweep had been analysed.
+        parser.exit(1, "error: no usable stress_strain_<T>K.txt runs, so there are no metrics\n")
     if args.markdown:
         print()
         print(metrics_table(results))
