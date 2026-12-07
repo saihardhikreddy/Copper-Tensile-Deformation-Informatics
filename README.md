@@ -18,9 +18,11 @@ This repository contains a fully automated computational framework designed to s
 
 | Temperature (K) | Young's Modulus $E$ (GPa) | Peak Yield / UTS (GPa) | Failure Strain ($\varepsilon_f$) | Dominant Failure Mode |
 | :--- | :--- | :--- | :--- | :--- |
-| **300 K** (Ambient) | **74.97** | **8.24** | ~0.118 | Elastic resilience followed by discrete Shockley partial nucleation |
-| **600 K** (Intermediate) | **68.74** | **6.41** | ~0.098 | Accelerated stacking fault propagation and twin boundary formation |
-| **900 K** (Extreme) | **55.15** | **4.35** | ~0.076 | Severe thermal softening and rapid amorphization at lattice shear planes |
+| **300 K** (Ambient) | **74.97** | **9.46** | 0.136 | Elastic resilience followed by discrete Shockley partial nucleation |
+| **600 K** (Intermediate) | **68.74** | **8.01** | not reached (≤ 0.25) | Accelerated stacking fault propagation and twin boundary formation |
+| **900 K** (Extreme) | **55.15** | **6.37** | 0.250 | Severe thermal softening and rapid amorphization at lattice shear planes |
+
+UTS, E and failure strain are what `python plot_stress_strain.py --markdown` gives for the bundled runs (failure = stress first falls to half its peak; the 600 K run is still carrying load when it stops at 0.25 strain). The earlier figures here (UTS 8.24 / 6.41 / 4.35 GPa, failure strain 0.118 / 0.098 / 0.076) did not match the data.
 
 * **Thermal Softening Verifications:** The quantitative data proves a stark reduction in maximum yield strength and ~26.4% degradation in Young's Modulus as the environment shifts from 300K to 900K.
 * **Mechanism Identification:** Visually verified that elevated thermal energy acts as a direct kinetic catalyst, drastically lowering the energy barrier required for dislocation nucleation and forcing the crystal lattice to fail at significantly lower structural loads.
