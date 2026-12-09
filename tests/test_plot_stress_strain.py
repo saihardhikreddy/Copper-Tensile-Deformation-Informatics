@@ -247,3 +247,20 @@ def test_command_line_fails_when_no_run_loads(tmp_path, capsys):
         captured = capsys.readouterr()
         assert "no usable" in captured.err
         assert "| Temperature |" not in captured.out
+
+
+def test_readme_results_table_matches_the_bundled_runs():
+    # The README's table was once written by hand and gave numbers the data doesn't (UTS 8.24
+    # GPa at 300 K). Keep it tied to what the analysis reports for the committed runs.
+    import re
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    rows = re.findall(r"^\| \*\*(\d+) K\*\*[^|]*\| \*\*([\d.]+)\*\* \| \*\*([\d.]+)\*\* \| ([^|]+) \|",
+                      readme, re.M)
+    metrics = analyze_and_plot(save_plot=False)
+    assert {f"{t}K" for t, *_ in rows} == set(metrics), "README table should list every bundled run"
+    for temp, e, uts, fail in rows:
+        m = metrics[f"{temp}K"]
+        assert e == f"{m['youngs_modulus']:.2f}", f"{temp} K: E"
+        assert uts == f"{m['uts']:.2f}", f"{temp} K: UTS"
+        expected = "not reached" if m["failure_strain"] is None else f"{m['failure_strain']:.3f}"
+        assert fail.strip().startswith(expected), f"{temp} K: failure strain"
