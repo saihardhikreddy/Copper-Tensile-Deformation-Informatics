@@ -183,6 +183,17 @@ def test_youngs_modulus_fits_only_the_chosen_window():
     assert youngs_modulus(strain, stress, (0.2, 0.3)) is None  # nothing in the window
 
 
+def test_youngs_modulus_needs_more_than_one_strain_value():
+    import warnings
+    from plot_stress_strain import youngs_modulus
+
+    strain = np.full(10, 0.02)  # the box stopped stretching: no slope to fit
+    stress = 2.0 + 1e-9 * np.arange(10)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")  # no RankWarning either
+        assert youngs_modulus(strain, stress) is None
+
+
 def test_elastic_range_option(tmp_path, capsys):
     from plot_stress_strain import main
 

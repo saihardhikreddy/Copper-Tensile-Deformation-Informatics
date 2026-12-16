@@ -94,10 +94,13 @@ def toughness(strain: np.ndarray, stress: np.ndarray, upto: float = None) -> flo
 
 def youngs_modulus(strain: np.ndarray, stress: np.ndarray, elastic_range=ELASTIC_RANGE):
     """Slope (GPa) of a straight-line fit to the points with lo <= strain <= hi, or None
-    when the window holds fewer than 3 points."""
+    when the window holds fewer than 3 points or they all sit at one strain.
+
+    Points at a single strain (a run whose box stopped stretching) have no slope; polyfit
+    still returned one, a huge number driven by rounding noise, with only a RankWarning."""
     lo, hi = elastic_range
     mask = (strain >= lo) & (strain <= hi)
-    if np.sum(mask) <= 2:
+    if np.sum(mask) <= 2 or np.ptp(strain[mask]) == 0:
         return None
     return float(np.polyfit(strain[mask], stress[mask], 1)[0])
 
