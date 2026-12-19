@@ -220,6 +220,13 @@ def test_failure_strain_is_where_stress_falls_to_half_its_peak():
     assert failure_strain(np.array([]), np.array([])) is None
 
 
+def test_failure_strain_needs_a_tensile_peak():
+    from plot_stress_strain import failure_strain
+    strain = np.linspace(0.0, 0.2, 21)
+    assert failure_strain(strain, np.zeros(21)) is None          # never carried load
+    assert failure_strain(strain, -np.linspace(1, 3, 21)) is None  # compressive throughout
+
+
 def test_failure_strain_of_the_bundled_runs():
     metrics = analyze_and_plot(save_plot=False)
     assert metrics["300K"]["failure_strain"] == pytest.approx(0.136, abs=1e-6)

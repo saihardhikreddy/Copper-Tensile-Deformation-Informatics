@@ -110,10 +110,16 @@ FAILURE_DROP = 0.5  # failure = stress first falls to half its peak after the pe
 
 def failure_strain(strain: np.ndarray, stress: np.ndarray, drop: float = FAILURE_DROP):
     """Strain at which the stress, after its peak, first falls to `drop` x UTS, or None if it
-    never does within the recorded run (the crystal is still carrying load at the end)."""
+    never does within the recorded run (the crystal is still carrying load at the end).
+
+    Also None when the peak is not a tensile stress (<= 0): "half of the peak" means nothing
+    there, and a run that never carried load (all zeros, e.g. a box that never stretched)
+    used to be reported as failing at its very first point."""
     if len(stress) == 0:
         return None
     peak = int(np.argmax(stress))
+    if stress[peak] <= 0:
+        return None
     below = np.nonzero(stress[peak:] <= drop * stress[peak])[0]
     return float(strain[peak + below[0]]) if len(below) else None
 
