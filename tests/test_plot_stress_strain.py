@@ -82,6 +82,16 @@ def test_extra_temperature_runs_are_picked_up(tmp_path):
     assert metrics["450K"]["uts"] == pytest.approx(5.5)
 
 
+@pytest.mark.parametrize("folder", ["runs [new]", "sweep*", "a?b"])
+def test_runs_are_found_in_a_folder_with_glob_characters(tmp_path, folder):
+    from plot_stress_strain import find_datasets
+
+    d = tmp_path / folder
+    d.mkdir()
+    (d / "stress_strain_300K.txt").write_text("0 0\n0.01 1\n")
+    assert [x["file"] for x in find_datasets(str(d))] == ["stress_strain_300K.txt"]
+
+
 def test_toughness_is_the_area_under_the_curve():
     from plot_stress_strain import metrics_table, toughness
 

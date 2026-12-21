@@ -131,7 +131,9 @@ def find_datasets(data_dir: str) -> list:
     stress_strain_450K.txt), so any extra run shows up here without editing the code.
     """
     found = []
-    for path in glob.glob(os.path.join(data_dir, "stress_strain_*K.txt")):
+    # The folder is escaped: a name with glob characters ("runs [new]", "sweep*") was read as a
+    # pattern, so its runs were never found and the analysis said there were none.
+    for path in glob.glob(os.path.join(glob.escape(data_dir), "stress_strain_*K.txt")):
         match = re.fullmatch(r"stress_strain_(\d+(?:\.\d+)?)K\.txt", os.path.basename(path))
         if match:
             found.append((float(match.group(1)), match.group(1) + "K", os.path.basename(path)))
