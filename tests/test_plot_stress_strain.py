@@ -292,3 +292,16 @@ def test_readme_results_table_matches_the_bundled_runs():
         assert uts == f"{m['uts']:.2f}", f"{temp} K: UTS"
         expected = "not reached" if m["failure_strain"] is None else f"{m['failure_strain']:.3f}"
         assert fail.strip().startswith(expected), f"{temp} K: failure strain"
+
+
+def test_json_option_writes_the_metrics(tmp_path):
+    import json
+    from plot_stress_strain import main
+    out = tmp_path / "metrics.json"
+    metrics = main(["--no-plot", "--json", str(out)])
+    saved = json.loads(out.read_text(encoding="utf-8"))
+    assert set(saved) == set(metrics) == {"300K", "600K", "900K"}
+    for temp, m in metrics.items():
+        assert saved[temp]["uts"] == pytest.approx(m["uts"])
+        assert saved[temp]["failure_strain"] == m["failure_strain"]   # None -> null -> None
+    assert saved["600K"]["failure_strain"] is None   # the 600 K run never fails

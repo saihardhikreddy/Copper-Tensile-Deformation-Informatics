@@ -236,7 +236,7 @@ def metrics_table(metrics: Dict[str, Any]) -> str:
 
 def main(argv=None) -> Dict[str, Any]:
     """Command line: python plot_stress_strain.py [--data-dir DIR] [--no-plot] [--markdown]
-    [--elastic-range LO HI] [--failure-drop F]."""
+    [--json FILE] [--elastic-range LO HI] [--failure-drop F]."""
     import argparse
 
     parser = argparse.ArgumentParser(description="Analyze and plot LAMMPS stress-strain runs.")
@@ -244,6 +244,8 @@ def main(argv=None) -> Dict[str, Any]:
                                            "(default: this script's folder)")
     parser.add_argument("--no-plot", action="store_true", help="print the metrics only, don't write the PNG")
     parser.add_argument("--markdown", action="store_true", help="also print the metrics as a Markdown table")
+    parser.add_argument("--json", metavar="FILE",
+                        help="also write the metrics to FILE as JSON (unreached values are null)")
     parser.add_argument("--elastic-range", nargs=2, type=float, metavar=("LO", "HI"), default=ELASTIC_RANGE,
                         help="strain window for the Young's modulus fit (default: %(default)s)")
     parser.add_argument("--failure-drop", type=float, default=FAILURE_DROP, metavar="F",
@@ -267,6 +269,14 @@ def main(argv=None) -> Dict[str, Any]:
     if args.markdown:
         print()
         print(metrics_table(results))
+    if args.json:
+        # For scripts and notebooks that compare sweeps: the numbers at full precision, rather
+        # than parsing the rounded Markdown table.
+        import json
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump(results, f, indent=2)
+            f.write("\n")
+        print(f"Saved metrics to {args.json}")
     return results
 
 
