@@ -259,6 +259,14 @@ def main(argv=None) -> Dict[str, Any]:
         parser.error(f"--elastic-range needs 0 <= LO < HI, got {lo} {hi}")
     if not 0 < args.failure_drop < 1:   # also refuses nan
         parser.error(f"--failure-drop needs a fraction between 0 and 1, got {args.failure_drop}")
+    if args.json:
+        # Checked before the analysis: a --json path in a folder that doesn't exist (or naming a
+        # folder) used to end, after the whole sweep was analysed and plotted, in a traceback.
+        if os.path.isdir(args.json):
+            parser.error(f"--json {args.json!r} is a folder; give a file name")
+        json_dir = os.path.dirname(os.path.abspath(args.json))
+        if not os.path.isdir(json_dir):
+            parser.error(f"--json: folder {json_dir!r} does not exist")
 
     results = analyze_and_plot(save_plot=not args.no_plot, data_dir=args.data_dir,
                                elastic_range=(lo, hi), failure_drop=args.failure_drop)

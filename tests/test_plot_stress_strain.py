@@ -305,3 +305,14 @@ def test_json_option_writes_the_metrics(tmp_path):
         assert saved[temp]["uts"] == pytest.approx(m["uts"])
         assert saved[temp]["failure_strain"] == m["failure_strain"]   # None -> null -> None
     assert saved["600K"]["failure_strain"] is None   # the 600 K run never fails
+
+
+def test_json_option_refuses_a_missing_folder_or_a_folder(tmp_path, capsys):
+    from plot_stress_strain import main
+    for bad in (tmp_path / "nope" / "metrics.json", tmp_path):
+        with pytest.raises(SystemExit) as exit_info:
+            main(["--no-plot", "--json", str(bad)])
+        assert exit_info.value.code == 2
+    err = capsys.readouterr().err
+    assert "does not exist" in err and "is a folder" in err
+    assert not (tmp_path / "nope").exists()
