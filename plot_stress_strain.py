@@ -38,6 +38,8 @@ def load_stress_strain(filepath: str) -> Tuple[np.ndarray, np.ndarray]:
     """Load strain and stress (GPa) from LAMMPS print output."""
     strains = []
     stresses = []
+    rows = []  # position of each kept point among the file's numeric rows (for the rebuild below)
+    n_rows = 0
     with open(filepath, 'r') as f:
         for line in f:
             line = line.strip()
@@ -49,12 +51,14 @@ def load_stress_strain(filepath: str) -> Tuple[np.ndarray, np.ndarray]:
                     strain, stress = float(parts[0]), float(parts[1])
                 except ValueError:
                     continue  # parse both before appending, or the columns drift apart
+                n_rows += 1
                 if not (np.isfinite(strain) and np.isfinite(stress)):
                     # LAMMPS prints "nan"/"-nan" once a run blows up; float() accepts them, and a
                     # single NaN made argmax report it as the UTS and turned E and toughness to NaN.
                     continue
                 strains.append(strain)
                 stresses.append(stress)
+                rows.append(n_rows - 1)
 
     strains = np.array(strains)
     stresses = np.array(stresses)
@@ -64,7 +68,10 @@ def load_stress_strain(filepath: str) -> Tuple[np.ndarray, np.ndarray]:
     # from the deformation rate and print interval above.
     if len(strains) > 1 and np.max(np.abs(strains)) < 1e-4:
         step = PRINT_EVERY * TIMESTEP_PS * ERATE_PER_PS
-        strains = np.linspace(0.0, (len(stresses) - 1) * step, len(stresses))
+        # Each point keeps the strain of its own row: fix print wrote a row every PRINT_EVERY
+        # steps, NaN rows included, so counting only the kept points (as before) moved every
+        # point after a dropped NaN row to a smaller strain.
+        strains = np.array(rows, dtype=float) * step
         # Say so: the rebuilt strain is only right if the run used these settings. A run with a
         # different erate or print interval would otherwise be plotted on a wrong strain axis
         # without a word.

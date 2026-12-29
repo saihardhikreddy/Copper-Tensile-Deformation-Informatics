@@ -34,6 +34,15 @@ def test_rebuilds_strain_when_logged_column_is_zero(tmp_path):
     np.testing.assert_allclose(stress, [0.05, 0.10, 0.20, 0.30])
 
 
+def test_rebuilt_strain_keeps_each_row_position_past_dropped_nan_rows(tmp_path):
+    # The second and third rows are NaN and dropped; the last point is still the fourth row
+    # printed, at 0.003 strain, not the second kept point at 0.001.
+    path = write(tmp_path, "0 0.05\n1e-16 nan\n-nan -nan\n3e-16 0.30\n")
+    strain, stress = load_stress_strain(path)
+    np.testing.assert_allclose(strain, [0.0, 0.003])
+    np.testing.assert_allclose(stress, [0.05, 0.30])
+
+
 def test_rebuilt_strain_is_reported(tmp_path, capsys):
     path = write(tmp_path, "0 0.05\n-5e-16 0.10\n1e-15 0.20\n")
     load_stress_strain(path)
