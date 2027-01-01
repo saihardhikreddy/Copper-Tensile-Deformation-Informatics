@@ -325,3 +325,17 @@ def test_json_option_refuses_a_missing_folder_or_a_folder(tmp_path, capsys):
     err = capsys.readouterr().err
     assert "does not exist" in err and "is a folder" in err
     assert not (tmp_path / "nope").exists()
+
+
+def test_json_option_refuses_to_overwrite_an_input_run(tmp_path, capsys):
+    import shutil
+    from plot_stress_strain import main
+    src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stress_strain_300K.txt")
+    run = tmp_path / "stress_strain_300K.txt"
+    shutil.copy(src, run)
+    before = run.read_bytes()
+    with pytest.raises(SystemExit) as exit_info:
+        main(["--data-dir", str(tmp_path), "--no-plot", "--json", str(run)])
+    assert exit_info.value.code == 2
+    assert "is one of the runs being analysed" in capsys.readouterr().err
+    assert run.read_bytes() == before

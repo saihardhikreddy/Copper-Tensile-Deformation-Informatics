@@ -274,6 +274,12 @@ def main(argv=None) -> Dict[str, Any]:
         json_dir = os.path.dirname(os.path.abspath(args.json))
         if not os.path.isdir(json_dir):
             parser.error(f"--json: folder {json_dir!r} does not exist")
+        # --json stress_strain_300K.txt (a slip of tab completion) used to overwrite that run's
+        # data with the metrics, after reading it.
+        data_dir = args.data_dir or os.path.dirname(os.path.abspath(__file__))
+        inputs = {os.path.realpath(os.path.join(data_dir, d["file"])) for d in find_datasets(data_dir)}
+        if os.path.realpath(args.json) in inputs:
+            parser.error(f"--json {args.json!r} is one of the runs being analysed; give another file name")
 
     results = analyze_and_plot(save_plot=not args.no_plot, data_dir=args.data_dir,
                                elastic_range=(lo, hi), failure_drop=args.failure_drop)
